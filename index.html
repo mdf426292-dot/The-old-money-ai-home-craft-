@@ -26,7 +26,7 @@
         .app {
             width: 100vw;
             height: 100vh;
-            background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)),
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
                 url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop') center/cover no-repeat;
             display: flex;
             flex-direction: column;
@@ -35,6 +35,7 @@
             position: relative;
         }
 
+        /* Navigation Bar */
         .nav {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -42,7 +43,6 @@
             padding: 6px 4px;
             background: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
             border-radius: 20px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
             z-index: 10;
@@ -75,18 +75,63 @@
             box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
         }
 
-        .nav button span {
-            display: block;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-        }
-
         .spacer {
             flex: 1;
         }
 
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        /* Room Shapes Horizontal Bar */
+        .shapes-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 6px 2px;
+            scrollbar-width: none;
+        }
+
+        .shapes-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .shape-chip {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .shape-chip i {
+            font-size: 10px;
+            color: #38bdf8;
+        }
+
+        .shape-chip.active {
+            background: #2563eb;
+            border-color: #60a5fa;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .shape-chip.active i {
+            color: #ffffff;
+        }
+
+        /* Input Box */
         .input-box {
             display: flex;
             align-items: center;
@@ -96,9 +141,7 @@
             backdrop-filter: blur(12px);
             border-radius: 50px;
             width: 100%;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            z-index: 10;
-            margin-bottom: 5px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
 
         .input-box input[type="text"] {
@@ -112,10 +155,6 @@
             padding: 4px 0;
         }
 
-        .input-box input::placeholder {
-            color: #64748b;
-        }
-
         .input-box button {
             border: none;
             background: transparent;
@@ -127,11 +166,6 @@
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            transition: background 0.2s;
-        }
-
-        .input-box button:hover {
-            background: rgba(0, 0, 0, 0.05);
         }
 
         #send {
@@ -143,10 +177,6 @@
             font-size: 14px;
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
         }
-
-        #send:hover {
-            background: #1d4ed8;
-        }
     </style>
 </head>
 <body>
@@ -154,32 +184,27 @@
 <div class="app">
 
   <nav class="nav">
-    <button class="active" onclick="choose(this,'Rooms')">
+    <button class="active" onclick="chooseTab(this, 'Rooms')">
       <i class="fa-solid fa-house"></i>
       <span>Rooms</span>
     </button>
-
-    <button onclick="choose(this,'Interior & Wall Design')">
+    <button onclick="chooseTab(this, 'Interior')">
       <i class="fa-solid fa-palette"></i>
       <span>Interior</span>
     </button>
-
-    <button onclick="choose(this,'Furniture & Electronics')">
+    <button onclick="chooseTab(this, 'Furniture')">
       <i class="fa-solid fa-couch"></i>
       <span>Furniture</span>
     </button>
-
-    <button onclick="choose(this,'Swimming Pools')">
+    <button onclick="chooseTab(this, 'Pools')">
       <i class="fa-solid fa-water-ladder"></i>
       <span>Pools</span>
     </button>
-
-    <button onclick="choose(this,'Car & Bike')">
+    <button onclick="chooseTab(this, 'Car & Bike')">
       <i class="fa-solid fa-car"></i>
       <span>Car & Bike</span>
     </button>
-
-    <button onclick="settings()">
+    <button onclick="alert('Settings')">
       <i class="fa-solid fa-gear"></i>
       <span>Settings</span>
     </button>
@@ -187,57 +212,88 @@
 
   <div class="spacer"></div>
 
-  <div class="input-box">
-    <button onclick="document.getElementById('imageFile').click()" title="Add Image">
-      <i class="fa-solid fa-plus"></i>
-    </button>
-    <input type="file" id="imageFile" hidden accept="image/*">
+  <div class="bottom-section">
 
-    <input id="prompt" type="text" placeholder="Type to make your dreams">
+    <!-- Room Shapes Bar -->
+    <div class="shapes-bar" id="shapesBar">
+      <div class="shape-chip active" onclick="selectShape(this, 'Square Room')">
+        <i class="fa-regular fa-square"></i> Square Room
+      </div>
+      <div class="shape-chip" onclick="selectShape(this, 'Rectangular Room')">
+        <i class="fa-solid fa-vector-square"></i> Rectangular
+      </div>
+      <div class="shape-chip" onclick="selectShape(this, 'L-Shaped Room')">
+        <i class="fa-solid fa-turn-down"></i> L-Shaped
+      </div>
+      <div class="shape-chip" onclick="selectShape(this, 'T-Shaped Room')">
+        <i class="fa-solid fa-diagram-project"></i> T-Shaped
+      </div>
+      <div class="shape-chip" onclick="selectShape(this, 'Circular Room')">
+        <i class="fa-regular fa-circle"></i> Circular
+      </div>
+      <div class="shape-chip" onclick="selectShape(this, 'Trapezoid Room')">
+        <i class="fa-solid fa-draw-polygon"></i> Trapezoid
+      </div>
+    </div>
 
-    <button onclick="voice()" title="Voice Input">
-      <i class="fa-solid fa-microphone"></i>
-    </button>
+    <!-- Input Box -->
+    <div class="input-box">
+      <button onclick="document.getElementById('fileInput').click()">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+      <input type="file" id="fileInput" hidden accept="image/*">
 
-    <button id="send" onclick="sendRequest()" title="Send">
-      <i class="fa-solid fa-wave-square"></i>
-    </button>
+      <input id="prompt" type="text" placeholder="Design my Square Room...">
+
+      <button onclick="voiceInput()">
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+      <button id="send" onclick="sendPrompt()">
+        <i class="fa-solid fa-wave-square"></i>
+      </button>
+    </div>
+
   </div>
 
 </div>
 
 <script>
-function choose(button, category) {
+let activeCategory = 'Rooms';
+let activeShape = 'Square Room';
+
+function chooseTab(btn, category) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  button.classList.add('active');
-  document.getElementById('prompt').placeholder = 'Design my ' + category;
+  btn.classList.add('active');
+  activeCategory = category;
+  
+  const shapesBar = document.getElementById('shapesBar');
+  if (category === 'Rooms') {
+    shapesBar.style.display = 'flex';
+    updatePlaceholder();
+  } else {
+    shapesBar.style.display = 'none';
+    document.getElementById('prompt').placeholder = `Design my ${category}...`;
+  }
 }
 
-function settings() {
-  alert('DreamSpace Settings');
+function selectShape(chip, shapeName) {
+  document.querySelectorAll('.shape-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  activeShape = shapeName;
+  updatePlaceholder();
 }
 
-function sendRequest() {
+function updatePlaceholder() {
+  document.getElementById('prompt').placeholder = `Design my ${activeShape}...`;
+}
+
+function sendPrompt() {
   const text = document.getElementById('prompt').value;
-  if (!text.trim()) {
-    alert('Please enter your design idea!');
-    return;
-  }
-  alert('Your design request: ' + text);
+  alert('Request Sent for: ' + (text || activeShape));
 }
 
-function voice() {
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Speech) {
-    alert('Voice input is not supported in this browser.');
-    return;
-  }
-  const recognition = new Speech();
-  recognition.lang = 'en-IN';
-  recognition.onresult = function(event) {
-    document.getElementById('prompt').value = event.results[0][0].transcript;
-  };
-  recognition.start();
+function voiceInput() {
+  alert('Voice input activated');
 }
 </script>
 
